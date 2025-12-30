@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surveillance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 {
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .video-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            overflow: hidden;
+        }
+
+        .video-feed {
+            width: 100%;
+            border-radius: 12px;
+            display: block;
+        }
+
+        .stats-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .alert-card {
+            border-left: 5px solid var(--danger);
+        }
+
+        .alert-active {
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .object-list {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .object-tag {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Smart Surveillance AI</h1>
+    </header>
+
+    <div class="container">
+        <div class="video-section">
+            <img src="/video_feed" alt="Live Stream" class="video-feed">
+        </div>
+
+        <div class="stats-section">
+            <div class="card">
+                <div class="stat-label">Total Visitors</div>
+                <div id="total-visitors" class="stat-value">0</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-label">Current People Count</div>
+                <div id="current-people" class="stat-value">0</div>
+            </div>
+
+            <div id="alert-card" class="card alert-card">
+                <div class="stat-label">Security Status</div>
+                <div id="status-text" style="font-weight: 600;">System Clear</div>
+                <div id="alert-badges"></div>
+                <div id="audio-indicator" style="font-size: 0.75rem; color: #94a3b8; margin-top: 8px;">
+                    Audio Monitor: <span id="audio-status">Initializing...</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="stat-label">Recent Alert History</div>
+                <div id="alert-history" style="margin-top: 10px;">
+                    <!-- Alerts will scroll here -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="stat-label">Detected Objects/Animals</div>
+                <div id="object-list" class="object-list">
+                    <!-- Objects will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm Overlay -->
+    <div id="alarm-overlay"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; border: 15px solid var(--danger); pointer-events:none; z-index:1000; animation: blink 0.5s infinite;">
+    </div>
+
+    <!-- Snapshot Modal -->
+    <div id="snapshot-modal" onclick="this.style.display='none'"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; cursor:pointer; justify-content:center; align-items:center;">
+        <img id="modal-img" src=""
+            style="max-width:90%; max-height:90%; border: 3px solid var(--accent); border-radius:10px;">
+        <div style="position:absolute; top:20px; right:20px; color:white; font-size:2rem;">&times;</div>
+    </div>
+
+    <style>
+        @keyframes blink {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-msg {
+            color: #f8fafc;
+        }
+
+        .history-time {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        .priority-alert {
+            color: var(--danger);
+            font-weight: 600;
+        }
+    </style>
+
+    <script>
+        function showSnapshot(path) {
+            const modal = document.getElementById('snapshot-modal');
+            const img = document.getElementById('modal-img');
+            img.src = "/" + path;
+            modal.style.display = 'flex';
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+
+                document.getElementById('total-visitors').innerText = data.total_visitors;
+                document.getElementById('current-people').innerText = data.current_people;
+                document.getElementById('audio-status').innerText = data.audio_status;
+
+                // Update Hazards/Violence
+                const alertCard = document.getElementById('alert-card');
+                const statusText = document.getElementById('status-text');
+                const badges = document.getElementById('alert-badges');
+                const alarmOverlay = document.getElementById('alarm-overlay');
+                badges.innerHTML = '';
+
+                let isAlert = false;
+                if (data.hazard_detected) {
+                    isAlert = true;
+                    badges.innerHTML += '<span class="badge badge-danger">FIRE DETECTED</span> ';
+                }
+                if (data.violence_detected) {
+                    isAlert = true;
+                    badges.innerHTML += '<span class="badge badge-danger">VIOLENCE/WEAPON</span> ';
+                }
+
+                if (isAlert) {
+                    alertCard.classList.add('alert-active');
+                    statusText.innerText = '!!! EMERGENCY !!!';
+                    statusText.style.color = 'var(--danger)';
+                    alarmOverlay.style.display = 'block';
+                } else {
+                    alertCard.classList.remove('alert-active');
+                    statusText.innerText = 'System Clear';
+                    statusText.style.color = 'var(--success)';
+                    alarmOverlay.style.display = 'none';
+                }
+
+                // Update History
+                const historyDiv = document.getElementById('alert-history');
+                historyDiv.innerHTML = '';
+                data.alerts.forEach(alert => {
+                    let snapshotHtml = alert.snapshot ?
+                        `<a href="#" onclick="showSnapshot('${alert.snapshot}'); return false;" style="color:var(--accent); font-size:0.75rem; display:block; margin-top:4px;">[ View Snapshot ]</a>` : '';
+
+                    historyDiv.innerHTML += `
+                        <div class="history-item ${alert.priority ? 'priority-alert' : ''}">
+                            <div>
+                                <span class="history-msg">${alert.message}</span>
+                                ${snapshotHtml}
+                            </div>
+                            <span class="history-time">${alert.time}</span>
+                        </div>
+                    `;
+                });
+
+                // Update Objects
+                const objList = document.getElementById('object-list');
+                objList.innerHTML = '';
+                data.objects_in_scene.forEach(obj => {
+                    objList.innerHTML += `<span class="object-tag">${obj}</span>`;
+                });
+
+            } catch (e) {
+                console.error("Error fetching stats:", e);
+            }
+        }
+
+        setInterval(updateStats, 1000);
+    </script>
+</body>
+
+</html>

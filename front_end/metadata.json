@@ -1,0 +1,8 @@
+{
+  "name": "Moro AI",
+  "description": "Next-generation AI security platform combining home security, threat detection, dashcam safety, human analytics, and asset monitoring into a single web interface.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

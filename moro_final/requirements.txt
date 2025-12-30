@@ -1,0 +1,10 @@
+ultralytics
+opencv-contrib-python
+openai-whisper
+gTTS
+pyaudio
+playsound==1.2.2
+numpy
+flask
+flask-cors
+Requests
